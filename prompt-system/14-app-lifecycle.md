@@ -61,16 +61,18 @@ When any close trigger fires:
 
 - Record `closed_at`, `closed_by`, `mode_at_close`, `final_commit`, `working_tree`, and `note` in the session context (conversation carrier) `## Session Close` section.
 
-- If the session made edits and a commit was recorded, the close is automatic after the commit/push gate outcome is written.
+**For auto-close** (session made edits AND a commit was recorded):
 
-- If the session made no edits, or the user invoked `/close` or natural-language close explicitly, evaluate whether a close-session evaluation is warranted:
+- The close is automatic after the commit/push gate outcome is written.
+- Skip evaluation; announce close directly to the user: session ID, final commit, and one-line summary.
+
+**For explicit close** (no edits, or `/close`/natural-language command):
+
+- Evaluate whether a close-session evaluation is warranted:
   - Structured sessions with phase artifacts (CHECKLIST onward) -> run evaluation.
   - Trivial exploratory sessions with no phase artifacts -> skip evaluation; record `evaluation_skipped_reason`.
-
 - Run the close-session evaluation by delegating to subagent baba-reviewer using the evaluation prompt from `prompt-system/03-output-and-state.md` `## Session evaluation prompt`.
-
 - Append the evaluation result to the session context `## Session Close` section.
-
 - Announce close to the user: session ID, final commit (if any), evaluation verdict (PASS/FAIL/SKIPPED), and one-line summary.
 
-Note: the automatic-close trigger procedure itself is canonical in `06-misc.md` `### Auto-close after commit/push`; this section carries the evaluation and recording steps.
+Note: the automatic-close trigger procedure itself is canonical in `06-misc.md` `### Auto-close after commit/push`; this section carries the evaluation and recording steps for explicit close.

@@ -136,9 +136,8 @@
     },
     // Tier 2 — requires env key; omit if key is not set
     "firecrawl": {
-      "type": "local",
-      "command": ["npx", "-y", "firecrawl-mcp@3.40.0"],
-      "timeout": 30000
+      "type": "remote",
+      "url": "https://mcp.firecrawl.dev/v2/mcp"
     },
     "exa": {
       "type": "remote",

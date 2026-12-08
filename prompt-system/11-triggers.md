@@ -157,9 +157,9 @@ Dedup/record: audit result reported in the PATCH gate output.
 
 Detection: commit/push gate completed with a user decision (A/B/C) AND the session made file edits.
 Fires at: immediately after the gate decision.
-Effect: record `closed_at`, `closed_by: automatic`, `mode_at_close`, `final_commit`, `working_tree`, `note` in session `## Session Close`; delegate evaluation to subagent baba-reviewer (see T-21); append verdict; announce close (session ID, final commit, one-line summary). No edits -> no auto-close; user closes explicitly via `/close`.
-Invokes: Session evaluation prompt -- `03-output-and-state.md` `## Session evaluation prompt`; auto-close procedure -- `06-misc.md` `### Auto-close after commit/push`.
-Dedup/record: close record + evaluation verdict appended to session `## Session Close`.
+Effect: record `closed_at`, `closed_by: automatic`, `mode_at_close`, `final_commit`, `working_tree`, `note` in session `## Session Close`; announce close (session ID, final commit, one-line summary). No edits -> no auto-close; user closes explicitly via `/close` (see 14-app-lifecycle.md `### Close-session protocol` for evaluation delegation on explicit close).
+Invokes: auto-close procedure -- `06-misc.md` `### Auto-close after commit/push`.
+Dedup/record: close record appended to session `## Session Close`.
 
 ## T-19 -- Reinforcement triggers
 

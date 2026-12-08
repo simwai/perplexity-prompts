@@ -123,12 +123,6 @@ Servers are grouped by what works when env keys are missing. Configure the ones 
 
 ```json
 {
-  "firecrawl": {
-    "type": "stdio",
-    "command": "npx",
-    "args": ["-y", "firecrawl-mcp@3.40.0"],
-    "timeout": 30000
-  },
   "exa": {
     "type": "remote",
     "url": "https://mcp.exa.ai/mcp",
@@ -137,7 +131,7 @@ Servers are grouped by what works when env keys are missing. Configure the ones 
 }
 ```
 
-> **Note**: Omit the entire block (or individual servers) if the API keys are not set. The agent will use `g-search` as the no-key fallback per `prompt-system/00-system.md` `## MCP tool selection`. Firecrawl is the preferred keyed web search. Hosts that do not interpolate `{env:VAR}` in headers need the literal key configured at setup time -- never committed.
+> **Note**: Omit any Tier 2 servers whose keys you lack. Firecrawl works keyless via HTTP -- add it to Tier 1 if you want it enabled without a key. The agent will use `g-search` as the no-key fallback per `prompt-system/00-system.md` `## MCP tool selection`. Hosts that do not interpolate `{env:VAR}` in headers need the literal key configured at setup time -- never committed.
 
 ### Trello - Remote OAuth (no env keys)
 
@@ -157,8 +151,7 @@ Work tracking (cards, boards, lists, tasks, PR/issue/CI status) lives in Trello.
 
 Google web search must never require `GOOGLE_API_KEY` / `GOOGLE_SEARCH_ENGINE_ID`. Default is the `g-search` MCP server when available, with direct curl to Google's URL format as the last resort:
 
-- **Keyed search**: firecrawl (preferred) → exa
-- **No-key fallback**: g-search → direct curl
+- **Web search**: firecrawl (keyless HTTP, preferred) → exa → g-search → direct curl
 
 ```bash
 curl -s "https://www.google.com/search?q=<url-encoded-query>"
@@ -174,7 +167,7 @@ Combine all Tier 1 + Tier 2 + Trello blocks above. Omit any Tier 2 servers whose
 
 | Variable      | Server | Required                |
 |---------------|--------|-------------------------|
-| `FIRECRAWL_API_KEY` | firecrawl | No (g-search fallback when unset) |
+| `FIRECRAWL_API_KEY` | firecrawl | No (optional; keyless HTTP works, key adds rate limits) |
 | `EXA_API_KEY` | Exa    | No (g-search fallback when unset) |
 | `KILO_API_KEY` | multi-model consensus plugin | No (anonymous free-tier fallback when unset) |
 | `SESSION_ID`  | session locks / commit gate | No (per-process fallback; required for two-session mode) |
