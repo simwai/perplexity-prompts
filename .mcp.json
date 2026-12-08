@@ -50,13 +50,8 @@
       "timeout": 30000
     },
     "firecrawl": {
-      "type": "stdio",
-      "command": "npx",
-      "args": [
-        "-y",
-        "firecrawl-mcp@3.40.0"
-      ],
-      "timeout": 30000
+      "type": "http",
+      "url": "https://mcp.firecrawl.dev/v2/mcp"
     },
     "exa": {
       "type": "http",

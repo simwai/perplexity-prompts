@@ -88,8 +88,8 @@ Servers are grouped by what works when env keys are missing. Configure the ones 
     "args": ["-y", "g-search-mcp"]
   },
   "arxiv": {
-    "command": "uvx",
-    "args": ["arxiv-mcp-server"]
+    "type": "http",
+    "url": "https://arxiv.caseyjhand.com/mcp"
   },
   "memory-worth": {
     "command": "npx",
@@ -115,7 +115,7 @@ Servers are grouped by what works when env keys are missing. Configure the ones 
 **g-search** - Google web search via MCP (no key required; requires Playwright Chromium: `npx playwright install chromium`)
 **arXiv** - academic paper search and local literature management via MCP (no key required; requires `uvx`; bootstrap: `scripts/ensure-uvx.ps1`)
 
-**firecrawl** - web search, scrape, crawl, map, and interact with the live web via MCP (requires `FIRECRAWL_API_KEY`; bootstrap: `npx playwright install chromium` for browser features). Preferred keyed web search; defaults to `g-search` when no API key.
+**firecrawl** - web search, scrape, crawl, map, and interact with the live web via MCP. Works keyless via HTTP (`https://mcp.firecrawl.dev/v2/mcp`); API key optional for higher rate limits. Preferred web search; defaults to `g-search` fallback.
 
 **OpenCode PTY** -- interactive terminal plugin: background processes, multiple sessions, stdin, output regex filter. Auto-installed by OpenCode on next run.
 

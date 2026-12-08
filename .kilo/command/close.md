@@ -1,10 +1,10 @@
 ---
-description: Close the current session and run a final evaluation via delegate to subagent baba-reviewer.
+description: Close the current session. On explicit close, delegates evaluation to subagent baba-reviewer.
 agent: general
 subtask: true
 ---
 
-Close the current session. Records close metadata in the session context (conversation carrier), then delegates evaluation to subagent baba-reviewer for a structured session evaluation.
+Close the current session. For explicit closure (via `/close` or natural language), records close metadata and delegates evaluation to subagent baba-reviewer. For auto-close (after commit/push), records metadata and announces close without triggering evaluation.
 
 Before acting:
 
