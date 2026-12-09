@@ -131,7 +131,8 @@ label = ret.gt(min_ret) & risk.lt(max_mae) & (rr.gt(min_reward_risk) | risk.eq(0
 
 | Metric | Common Bug |
 |---|---|
-| **Sharpe** | `mean(daily_ret) / std(daily_ret) * √252` -- but `std` uses `ddof=0` (population) not `ddof=1` (sample) |
+| **Sharpe** | FORBIDDEN -- UltraProQuant rejects any Sharpe-based metric; use the STERN score (UltraProQuant persona). |
+| **STERN** | Computed per the UltraProQuant `stern(...)` function; bounded 0-100 log10 scale; STERN == 0.0 means insufficient data, ruin, or non-positive CAGR. |
 | **Sortino** | Downside deviation uses `min(ret, 0)` not `min(ret - MAR, 0)` |
 | **Calmar** | `max_drawdown` computed on equity curve with `expanding().max()` but reset not handled |
 | **Win rate** | `winning_trades / total_trades` -- but breakeven trades counted as losers |

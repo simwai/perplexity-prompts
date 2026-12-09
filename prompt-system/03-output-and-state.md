@@ -507,7 +507,7 @@ Sections omitted: `Weak hints` is omitted when there are none.
 
 ## `TEST_STRATEGY_QUANT` template
 
-UltraProQuant emits this and never patches. Every item is labelled BINDING, STRONG HINT, or WEAK HINT before the handoff; an unlabelled item is an incomplete TEST_STRATEGY_QUANT. BINDING items travel into PATCH as part of the implementation contract, STRONG HINT items are normally honoured or adapted with a stated rationale, and WEAK HINT items are deferred explicitly rather than silently dropped. Hard-tier authority on L1-L10 logical rubrics.
+UltraProQuant emits this and never patches. Every item is labelled BINDING, STRONG HINT, or WEAK HINT before the handoff; an unlabelled item is an incomplete TEST_STRATEGY_QUANT. BINDING items travel into PATCH as part of the implementation contract, STRONG HINT items are normally honoured or adapted with a stated rationale, and WEAK HINT items are deferred explicitly rather than silently dropped. Hard-tier authority on L1-L10 logical rubrics. L9 metric correctness is assessed with STERN only; any Sharpe usage is flagged as a blocking L9 finding.
 
 ```txt
 [PHASE: TEST_STRATEGY_QUANT]
