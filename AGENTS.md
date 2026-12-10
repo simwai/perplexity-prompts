@@ -113,7 +113,7 @@ Servers are grouped by what works when env keys are missing. Configure the ones 
 **Playwright-headless** - headless browser for web search and scraping (Node 20+; `--headless` flag)
 **Playwright bootstrap** -- run `scripts/ensure-playwright.ps1` before first use or after fresh clones; checks Node ≥ 20, resolves `@playwright/mcp`, installs missing browser binaries.
 **g-search** - Google web search via MCP (no key required; requires Playwright Chromium: `npx playwright install chromium`)
-**arXiv** - academic paper search and local literature management via MCP (no key required; requires `uvx`; bootstrap: `scripts/ensure-uvx.ps1`)
+**arXiv** - academic paper search and local literature management via MCP (no key required)
 
 **firecrawl** - web search, scrape, crawl, map, and interact with the live web via MCP. Works keyless via HTTP (`https://mcp.firecrawl.dev/v2/mcp`); API key optional for higher rate limits. Preferred web search; defaults to `g-search` fallback.
 
