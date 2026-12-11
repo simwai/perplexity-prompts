@@ -64,7 +64,8 @@
       "disabled": true
     },
     "arxiv": {
-      "type": "http"
+      "type": "remote",
+      "url": "https://arxiv.caseyjhand.com/mcp"
     },
     "memory-worth": {
       "type": "local",
