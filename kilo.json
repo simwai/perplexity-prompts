@@ -64,12 +64,7 @@
       "disabled": true
     },
     "arxiv": {
-      "type": "local",
-      "command": [
-        "uvx",
-        "arxiv-mcp-server"
-      ],
-      "timeout": 30000
+      "type": "http"
     },
     "memory-worth": {
       "type": "local",

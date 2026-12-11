@@ -122,9 +122,8 @@
       "timeout": 30000
     },
     "arxiv": {
-      "type": "local",
-      "command": ["uvx", "arxiv-mcp-server"],
-      "timeout": 30000
+      "type": "http",
+      "url": "https://arxiv.caseyjhand.com/mcp"
     },
     // memory-worth: the same 12 memory tools exposed over MCP so any MCP
     // client can call them. Stdio transport; MEMORY_WORTH_DIR selects the
