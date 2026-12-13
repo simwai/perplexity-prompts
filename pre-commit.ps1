@@ -71,7 +71,12 @@ function Get-StagedFiles {
     param([string[]]$Extensions)
 
     $staged = @(& git -C $repoRoot diff --cached --name-only --diff-filter=ACM 2>$null)
-    if (-not $staged) { return @() }
+    if (-not $staged) {
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "git unavailable -- staged-file discovery SKIPPED (all file-scoped checks will pass without inspection)"
+        }
+        return @()
+    }
 
     $result = @()
     foreach ($rel in $staged) {

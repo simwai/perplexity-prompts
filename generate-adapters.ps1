@@ -791,7 +791,7 @@ if (Test-Path -LiteralPath $opencodeConfigPath -PathType Leaf) {
                 if ($mcpEntry.type -eq 'remote') {
                     $mcpEntry.url = $val.url
                 } elseif ($mcpEntry.type -eq 'local') {
-                    $command = if ($val.command -is [array]) { @($val.command) } else { @($val.command) }
+                    $command = @($val.command)
                     if ($isWindowsGeneration -and $command.Count -gt 0 -and $command[0] -in @('npx', 'npm', 'bunx')) {
                         $command = @('cmd', '/c') + $command
                     }

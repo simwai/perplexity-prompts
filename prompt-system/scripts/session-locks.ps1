@@ -146,7 +146,7 @@ function Read-LockInfo {
     if (Test-Path -LiteralPath $ownerPath) { $info.Owner = ([System.IO.File]::ReadAllText($ownerPath)).Trim() }
 
     $acquiredPath = Join-Path $LockPath 'acquired_at'
-    if (Test-Path -LiteralPath $acquiredPath) { $info.AcquiredAt = [System.IO.File]::ReadAllText($acquiredPath) }
+    if (Test-Path -LiteralPath $acquiredPath) { $info.AcquiredAt = ([System.IO.File]::ReadAllText($acquiredPath)).Trim() }
 
     $depsPath = Join-Path $LockPath 'dependencies.txt'
     if (Test-Path -LiteralPath $depsPath) {
