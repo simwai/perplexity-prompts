@@ -69,6 +69,25 @@ foreach ($p in @($registry.personas)) {
     }
 }
 
+# STARTUP is never delegatable: no persona entryPhase and no bootstrap entry
+# row may be STARTUP. Gated by personas.startupDelegationEnforced.
+$startupDelegationEnforced = $false
+if ($manifest.personas.PSObject.Properties.Name -contains 'startupDelegationEnforced') {
+    $startupDelegationEnforced = [bool]($manifest.personas.startupDelegationEnforced)
+}
+if ($startupDelegationEnforced) {
+    foreach ($p in @($registry.personas)) {
+        if ($p.entryPhase -eq 'STARTUP') {
+            Add-TestFailure "STARTUP DELEGATION: persona '$($p.display)' ($($p.id)) declares entryPhase STARTUP; STARTUP is never delegatable to a subagent"
+        }
+    }
+    foreach ($id in $bootstrapIds.Keys) {
+        if ($id -eq 'STARTUP') {
+            Add-TestFailure "STARTUP DELEGATION: entry-phase mapping table contains a STARTUP entry row; STARTUP is not a subagent entry phase"
+        }
+    }
+}
+
 # Every generated persona command file must correspond to a registry persona.
 $commandDir = Join-Path $repoRoot '.kilo\command'
 if (Test-Path -LiteralPath $commandDir -PathType Container) {

@@ -484,6 +484,8 @@ Fresh in-memory carrier contents:
 
 The carrier is the single source of truth for the subagent's active phase and mode. Any system-reminder or phase-header check reads from the carrier, not from the parent session.
 
+STARTUP is never delegatable to a subagent. No subagent entry phase is STARTUP; the entry-phase mapping table above contains no STARTUP row and none may be added. The host session always completes STARTUP first (startup_verified: true) before any subagent is spawned. A subagent carrier inherits `startup_verified` from the parent (true only if the parent's startup was verified) but never owns, re-runs, or re-delegates STARTUP. Delegating STARTUP to a subagent is a protocol breach; such a spawn must be refused.
+
 ## FAILURE
 
 FAILURE is triggered when:

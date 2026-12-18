@@ -120,6 +120,7 @@
                      "registryFile":  "prompt-system/personas.json",
                      "sectionsFile":  "prompt-system/01-personas.md",
                      "bootstrapTableFile":  "prompt-system/00-system.md",
+                     "startupDelegationEnforced":  true,
                      "missingSectionAllowlist":  [
 
                                                  ],
