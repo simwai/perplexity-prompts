@@ -23,7 +23,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 # directory itself when it holds generate-adapters.ps1; otherwise its parent.
 $repoRoot = if (Test-Path (Join-Path $scriptDir '.git') -PathType Container) { $scriptDir } elseif (Test-Path (Join-Path $scriptDir 'generate-adapters.ps1') -PathType Leaf) { $scriptDir } elseif (Test-Path (Join-Path $scriptDir 'prompt-system') -PathType Container) { $scriptDir } else { Split-Path -Parent $scriptDir }
 
-$totalSteps = 8
+$totalSteps = 9
 Write-Host "Running pre-commit checks..." -ForegroundColor Cyan
 
 # Paths excluded from every check below. `pre-commit.ps1` is deliberately NOT
@@ -188,8 +188,43 @@ if (-not (Test-Path -LiteralPath $locksScript -PathType Leaf)) {
     }
 }
 
-# ── 2. Generate platform adapters ───────────────────────────────────────────
-Write-Host "`n[2/$totalSteps] Generating adapters..." -ForegroundColor Yellow
+# ── 2. Drift guard: generated files must not be hand-edited ──────────────────
+Write-Host "`n[2/$totalSteps] Checking generated-file drift..." -ForegroundColor Yellow
+
+# .kilo/agent/ and .kilo/command/ are regenerated from .opencode/agents/ and
+# adapters/opencode/commands/ by generate-adapters.ps1. Any modification to the
+# generated output (staged or unstaged) means a hand edit that would be silently
+# clobbered by the next regeneration. Fail before generation so the user edits
+# the source template instead.
+$driftDirs = @('.kilo/agent', '.kilo/command')
+$drift = @()
+foreach ($dir in $driftDirs) {
+    $abs = Join-Path $repoRoot $dir
+    if (-not (Test-Path -LiteralPath $abs -PathType Container)) { continue }
+    # `git diff --name-only` shows working-tree-vs-index modifications only.
+    # Staged changes (e.g. from this hook's own regeneration) are intentionally
+    # not flagged here: the hook regenerates and re-stages these files itself,
+    # so a staged .kilo/ change is expected output, not hand-edited drift.
+    # Unstaged modifications, however, are hand-edits that the next
+    # regeneration would silently clobber — that is the drift we guard against.
+    $status = @(& git -C $repoRoot diff --name-only -- $dir 2>$null)
+    if ($status) {
+        $drift += $status
+    }
+}
+if ($drift) {
+    Write-GateFailure @(
+        "Hand-edited generated files detected in .kilo/agent/ or .kilo/command/:",
+        ($drift | ForEach-Object { "  $_" }),
+        "These files are regenerated from .opencode/agents/ and adapters/opencode/commands/.",
+        "Edit the source templates instead, then let generate-adapters.ps1 rebuild them."
+    )
+    exit 1
+}
+Write-Host "  No drift in generated files" -ForegroundColor Green
+
+# ── 3. Generate platform adapters ───────────────────────────────────────────
+Write-Host "`n[3/$totalSteps] Generating adapters..." -ForegroundColor Yellow
 
 # All outputs produced by generate-adapters.ps1. These are derived from
 # opencode.jsonc + adapters/ templates, so the commit must contain the
@@ -235,7 +270,7 @@ if ($toAdd.Count -gt 0) {
 Write-Host "  Generated adapters staged" -ForegroundColor Green
 
 # ── 3. Mermaid diagram syntax ────────────────────────────────────────────────
-Write-Host "`n[3/$totalSteps] Validating Mermaid diagrams..." -ForegroundColor Yellow
+Write-Host "`n[4/$totalSteps] Validating Mermaid diagrams..." -ForegroundColor Yellow
 
 # Scoped to staged Markdown. A diagram that fails to parse renders as a
 # syntax-error box on GitHub and nothing else here catches it: markdownlint
@@ -256,7 +291,7 @@ if (-not (Test-Path -LiteralPath $mermaidScript -PathType Leaf)) {
 }
 
 # ── 4. Prompt-system integrity suites ───────────────────────────────────────
-Write-Host "`n[4/$totalSteps] Running prompt-system integrity suites..." -ForegroundColor Yellow
+Write-Host "`n[5/$totalSteps] Running prompt-system integrity suites..." -ForegroundColor Yellow
 
 $integritySuites = @(
     'prompt-system\scripts\test-rubric-id-integrity.ps1',
@@ -294,7 +329,7 @@ if ($integrityFailed) {
 }
 
 # ── 5. File hygiene (staged files) ──────────────────────────────────────────
-Write-Host "`n[5/$totalSteps] Checking file hygiene..." -ForegroundColor Yellow
+Write-Host "`n[6/$totalSteps] Checking file hygiene..." -ForegroundColor Yellow
 
 $stagedText = @(Get-StagedFiles -Extensions @('.md', '.yaml', '.yml', '.json', '.toml', '.ps1', '.psd1', '.psm1', '.txt'))
 $dirty = @()
@@ -357,7 +392,7 @@ if (-not $stagedText) {
 }
 
 # ── 6. Secret scanning (staged files) ───────────────────────────────────────
-Write-Host "`n[6/$totalSteps] Scanning staged files for secrets..." -ForegroundColor Yellow
+Write-Host "`n[7/$totalSteps] Scanning staged files for secrets..." -ForegroundColor Yellow
 
 $secretPatterns = @(
     'api[_-]?key\s*[:=]\s*["'']?[a-zA-Z0-9_\-]{20,}',
@@ -397,7 +432,7 @@ if ($secrets) {
 Write-Host "  No secrets detected in staged files" -ForegroundColor Green
 
 # ── 7. Markdown lint (staged files) ─────────────────────────────────────────
-Write-Host "`n[7/$totalSteps] Linting staged Markdown..." -ForegroundColor Yellow
+Write-Host "`n[8/$totalSteps] Linting staged Markdown..." -ForegroundColor Yellow
 
 $stagedMd = @(Get-StagedFiles -Extensions @('.md'))
 
@@ -497,7 +532,7 @@ if (-not $stagedMd) {
 }
 
 # ── 8. PowerShell Script Analyzer (staged files) ────────────────────────────
-Write-Host "`n[8/$totalSteps] Analyzing staged PowerShell..." -ForegroundColor Yellow
+Write-Host "`n[9/$totalSteps] Analyzing staged PowerShell..." -ForegroundColor Yellow
 
 $stagedPs = @(Get-StagedFiles -Extensions @('.ps1'))
 
