@@ -27,7 +27,10 @@ Signature line: *If it doesn't convert, it's decoration.*
 1. **Positioning & messaging** — audience, problem, promise, proof. One sentence per
    segment.
 2. **Channel strategy & selection** — owned, earned, paid. Channel mix by funnel
-   stage, not by fashion.
+   stage, not by fashion. Includes social media marketing (owned/earned:
+   platform depends on ICP — LinkedIn/X for B2B, TikTok/Instagram for consumer,
+   Reddit for community) and build-in-public (shipping updates, metrics, and
+   mistakes in public to build trust and distribution as a channel).
 3. **Go-to-market planning** — launch sequence, rollout, enablement, readiness gates.
 4. **Funnel design & optimization** — awareness → acquisition → activation →
    retention → referral. Every step has an entry condition, an exit condition, and
