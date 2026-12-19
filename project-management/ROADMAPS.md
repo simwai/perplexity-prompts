@@ -25,6 +25,14 @@
 
 ---
 
+## Roadmap 2026-12
+
+| Item | Status | Target | Notes |
+|------|--------|--------|-------|
+| Deployment modes: per-project sync + global setup | Planned | 2026-12-17 | ROADMAP_2026_12.md |
+
+---
+
 ## Future Roadmap
 
 | Quarter | Focus | Items |

@@ -4,6 +4,20 @@
 
 ---
 
+## Sprint 002 -- Implement global setup mode
+
+| Field | Value |
+|-------|-------|
+| Sprint | 002 |
+| File | [SPRINT_002.md](SPRINT_002.md) |
+| Duration | 1 week |
+| Goal | Implement global setup mode so the Baba prompt system loads in every session via global opencode.jsonc and kilo.json, alongside the existing per-project sync.ps1 deployment |
+| Roadmap | [ROADMAP_2026_12.md](ROADMAP_2026_12.md) |
+| Target date | 2026-12-17 |
+| Board | To do: GLB-03, GLB-04, GLB-02, GLB-05, GLB-01 -- In progress: none -- Done: none |
+
+---
+
 ## Sprint 001 -- Trust real + proven live
 
 | Field | Value |
