@@ -11,4 +11,5 @@ Routing by persona (single source of truth):
 | Product framing | baba-ceo |
 | Quant review | ultra-pro-quant |
 | Subagent dispatch | baba-supervisor |
+| Go-to-market strategy | baba-marketer |
 

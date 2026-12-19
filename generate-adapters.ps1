@@ -661,9 +661,9 @@ if (Test-Path -LiteralPath $opencodeCmdSrc -PathType Container) {
             'plan'  = 'baba-sensei'  # planning mode -> Kilo review/plan persona
         }
         $kiloSubagents = @(
-            'baba-ceo', 'baba-designer', 'baba-dev', 'baba-reviewer',
-            'baba-scrum', 'baba-sensei', 'baba-supervisor', 'baba-tester',
-            'explore', 'general', 'ultra-pro-quant'
+            'baba-ceo', 'baba-designer', 'baba-dev', 'baba-marketer',
+            'baba-reviewer', 'baba-scrum', 'baba-sensei', 'baba-supervisor',
+            'baba-tester', 'explore', 'general', 'ultra-pro-quant'
         )
 
         $agentName = if ($existingAgent) { $existingAgent } else { 'code' }

@@ -459,6 +459,7 @@ Entry phase mapping:
 | `baba-scrum` | `INTAKE` | `DIRECT` |
 | `baba-designer` | `DESIGN_PLAN` | `DIRECT` |
 | `baba-supervisor` | `DISCUSS` | `DIRECT` |
+| `baba-marketer` | `DISCUSS` | `DIRECT` |
 | `explore` | `DIRECT` | `DIRECT` |
 | `general` | `DIRECT` | `DIRECT` |
 

@@ -29,9 +29,9 @@ $repoRoot = (Resolve-Path (Join-Path $systemRoot '..')).Path
 # A newly registered agent is added in BOTH places or one of the two gates
 # (this suite, the generator's abort on unknown names) goes blind.
 $kiloSubagents = @(
-    'baba-ceo', 'baba-designer', 'baba-dev', 'baba-reviewer',
-    'baba-scrum', 'baba-sensei', 'baba-supervisor', 'baba-tester',
-    'explore', 'general', 'ultra-pro-quant'
+    'baba-ceo', 'baba-designer', 'baba-dev', 'baba-marketer',
+    'baba-reviewer', 'baba-scrum', 'baba-sensei', 'baba-supervisor',
+    'baba-tester', 'explore', 'general', 'ultra-pro-quant'
 )
 
 # Primary agent MODES are not subagents. Any of these in an `agent:` line is

@@ -179,6 +179,26 @@
       "kilo": {
         "color": "#89b4fa"
       }
+    },
+    {
+      "id": "baba-marketer",
+      "display": "BabaMarketer",
+      "description": "Go-to-market strategist - positioning, messaging, channel strategy, funnel design, conversion copywriting, campaign measurement, unit-economics analysis",
+      "entryPhase": "DISCUSS",
+      "routing": {
+        "claudePlan": null,
+        "opencodePlan": null,
+        "kiloPlan": "Single entry point -> route to matching Baba subagent via /marketer middleman; own GTM, positioning, messaging, channel strategy, funnel, conversion copywriting, measurement.",
+        "build": null,
+        "generalTable": "Go-to-market strategy → baba-marketer"
+      },
+      "babaCommand": {
+        "keywords": ["marketer"],
+        "instruction": "Find your persona in `.kilo/agent/baba-marketer.md` and read its section."
+      },
+      "kilo": {
+        "color": "#f9e2af"
+      }
     }
   ]
 }
