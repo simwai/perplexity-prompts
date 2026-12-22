@@ -17,9 +17,9 @@ Deferred to next sprint: none.
 
 ## Board
 
-- To do: GLB-03, GLB-04, GLB-02, GLB-05, GLB-01
+- To do: none
 - In progress: none
-- Done: none
+- Done: GLB-03, GLB-04, GLB-05
 
 ## Completion criteria
 

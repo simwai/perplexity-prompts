@@ -47,6 +47,37 @@ Host-side sync tooling (not part of the deployed runtime):
 
 Sync also augments `.gitignore` with `.playwright-mcp/` and can remove legacy artifacts (`system/`, `synced-scripts/`, `agent-resources/`, `.cursor/`, `.codex/`, `BOOTSTRAP.md`) via `-DeleteLegacy`.
 
+## Deployment Modes
+
+Two ways to run the Baba prompt system:
+
+### Mode 1 — Per-project sync (default)
+
+Deploy AGENTS.md + `prompt-system/` into each target project, then run `sync.ps1` from the Baba repo to keep them updated:
+
+```powershell
+# Deploy once per target project
+Copy-Item -Recurse prompt-system <target-project>\prompt-system
+Copy-Item AGENTS.md <target-project>\AGENTS.md
+
+# Sync to one or all configured targets
+.\sync.ps1          # interactive menu
+.\sync.ps1 -All     # all targets in targets.json
+.\sync.ps1 -DryRun  # preview without writing
+```
+
+Use this when you want the Baba system isolated to specific projects, or when different projects need different versions of the system. The synced files (`AGENTS.md`, `opencode.jsonc`, `kilo.json`, `pre-commit.ps1`, `pre-push.ps1`, `prompt-system/`, `.opencode/`, `.claude/`, `.kilo/`) are owned by sync and will be overwritten on the next run -- never edit them inside a target project.
+
+### Mode 2 — Global setup (one command, any computer)
+
+Run `scripts/init-global.ps1` once on each computer. It writes the Baba repo's `opencode.jsonc` and `kilo.json` to `%USERPROFILE%\.opencode\opencode.jsonc` and `%USERPROFILE%\.kilo\kilo.json`, with `instructions` pointing at the absolute path of this repo. After that, opencode and Kilo load the Baba system in every session regardless of which project is open:
+
+```powershell
+.\scripts\init-global.ps1
+```
+
+Use this when you want the Baba system available everywhere without per-project sync. Per-project sync (Mode 1) still works alongside global setup; the two modes coexist. If both are active, project-local `opencode.jsonc`/`kilo.json` take precedence over global for that project.
+
 ## Identity & Rules
 
 Tool-assisted AI coding agent for a sandbox with full execution rights. The authoritative rule set lives in `prompt-system/00-system.md` `## Identity`; these are the host-critical rules:
