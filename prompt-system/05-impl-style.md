@@ -55,6 +55,7 @@ Pass-assertion discipline: see `03-output-and-state.md` global rule. A claim tha
 - Avoid registries or mappings that require manual sync when dynamic discovery is simpler and safer.
 - Keep explicit lists when discovery would add needless complexity or reduce clarity.
 - Consider one-off versus repeating cost before abstracting.
+- Adapters behind one shared interface: when several adapters serve the same role (data sources, providers, transports), consumers depend on ONE shared interface for that role, never on the concrete adapter classes. Only the composition root names the concretes. A capability an adapter does not support is a typed `err` in the interface contract -- never silent empty data, a swallowed default, or a hidden fallback.
 
 Architecture inspiration: Martin Fowler -- refactoring, enterprise architecture patterns, and domain-driven design are the reference architecture sources.
 

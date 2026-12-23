@@ -1,7 +1,7 @@
 # Stack: Database
 
 - Target: 3NF normalization; denormalize only with documented reason; every table has a single-column `INTEGER` primary key named `id`; every foreign key has a matching index.
-- Table names are singular `snake_case`. Foreign keys are `[singular_table]_id`. Indexes named `idx_[table]_[columns]`. No prefixes or suffixes.
+- Table names are singular `snake_case`. Foreign key columns are always named `fk_[singular_table]_id` (the `fk_` prefix is mandatory, never plain `[table]_id`) and always carry an explicit index. Indexes are named `idx_[table]_[columns]`.
 - Naming: snake_case for tables and columns; singular table names (`user`, not `users`); singular column names for scalar fields.
 - Type subset (cross-database compatible): `INTEGER`, `TEXT`, `BOOLEAN`, `REAL`. No `SERIAL`, `AUTO_INCREMENT`, `VARCHAR(n)`, `BIGINT`, `SMALLINT`, `TINYINT`, `NUMERIC`, or `DECIMAL`. Use `TEXT` with `CHECK (length(col) <= n)` for varchar semantics. For monetary values use `INTEGER` cents (avoid `DECIMAL`/`NUMERIC`).
 - Timestamps are `TEXT` storing Unix epoch seconds as strings. Named `created_at`, `updated_at`, `deleted_at`.

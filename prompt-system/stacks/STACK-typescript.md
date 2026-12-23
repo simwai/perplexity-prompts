@@ -2,7 +2,8 @@
 
 - Strict mode: `"strict": true` in `tsconfig.json`. `noImplicitAny`, `strictNullChecks`, `noUncheckedIndexedAccess`.
 - `any` is forbidden; use `unknown` and narrow.
-- `as` casts require a follow-up type guard or `// @ts-expect-error: <reason>` (binding) with a one-line reason.
+- `as` casts require a follow-up type guard or `// @ts-expect-error: <reason>` (binding) with a one-line reason. No `as` cast on parsed data at all -- parsed data is validated, not asserted.
+- Validation: **zod** at every parse boundary -- HTTP request/response bodies, WebSocket messages in both directions, `localStorage` / persisted state, environment variables, and any other untyped input. Manual object-shape validation (hand-written `isRecord` / `Array.isArray` guard trees, ad-hoc field checks) is replaced by a zod schema; the schema is the single source of truth for the shape and its inferred type.
 - `null` vs `undefined`: prefer `undefined` for "not set" and `null` only when an API contract demands it.
 - Async: `async/await` over `.then` chains; `Promise.all` for independent work; never fire-and-forget without a documented reason.
 - Errors: typed error subclasses or discriminated unions; `try/catch` only around the failing call, not around the whole function; never `catch (e) {}`.
@@ -20,14 +21,17 @@
 - DI container: **inversifyJS** or **awilix** (tsyringe is deprecated). Favor constructor injection; wire the composition root at the application entry point. Default to transient lifetime unless a clear singleton or scoped rationale exists.
 - Unused code detection: **knip**. Run in pre-commit (whole project) and CI. Configure `knip.json` with entry points (`src/index.ts`, test files, config files). Use production mode (`!` suffix) to exclude tests. Ignore patterns for generated code, experimental modules, and framework-specific entry points. Install via `npm add -D knip` / `pnpm add -D knip` / `yarn add -D knip`.
 - Tooling:
-  - Formatter: **Prettier**
-  - Linter: **ESLint** with `@typescript-eslint`
+  - Formatter: **Prettier** with `semi: false` -- no semicolons, plus the matching ESLint setting so the two never fight.
+  - Linter: **ESLint** with `@typescript-eslint`, always run with `--cache`.
   - Test: **Vitest**
   - Unused deps: **knip** (see above)
+  - Pre-commit: **husky** + **lint-staged** as the standard. The hook runs formatting and lint fixes on staged files AND the full typecheck; a commit that does not typecheck does not land.
+  - Compiler: **SWC** (`@swc/core`). Run TypeScript sources directly without a build step via `@swc-node/register` (with `node --watch` for dev); build with the SWC CLI. Legacy decorators and decorator metadata are covered by the SWC config (`.swcrc`). SWC transpiles only -- `tsc` / `vue-tsc` remain the typecheckers.
+  - `tsconfig` performance: `incremental` (build info under `node_modules/.cache`), `isolatedModules`, and `skipLibCheck` are on by default.
 - For error handling, prefer **super-result** (`simwai/super-result`) for Result-style explicit flows.
   - **Style: caller-handled, no chaining.** Use `if (result.ok)` / `if (result.err)` type narrowing.
   - `from(fn)` / `safe(fn)` wrap exactly one function call. The wrapped body must be a single expression; statement blocks inside the wrapper are forbidden.
-  - `try/catch` follows the stack idiom above: only around the failing call, never around the whole function, never empty `catch (e) {}`. It is not a replacement for `from`.
+  - `try/catch` follows the stack idiom above: only around the failing call, never around the whole function, never empty `catch (e) {}`. It is not a replacement for `from`. Wrapping a throwing call into a `Result` is always `from()` / `safe()` -- never a hand-written `try/catch` that builds the `err` by hand.
   - `.catch()` on promises is forbidden. Do not convert Promise rejections via `.catch()`.
   - When the logic needs more than one statement, extract a named function or method and pass that as the single call: `from(async () => await fetchJson<RpcResponse>(url, body))`.
   - Do not use `.map()`, `.andThen()`, `.match()`, `.unwrapOr()` or other chaining methods on results.
