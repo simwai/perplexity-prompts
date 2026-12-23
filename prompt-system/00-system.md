@@ -123,7 +123,7 @@ Route on the first input:
 Default route: goal → BabaSensei spec session (SPEC → HANDOFF to BabaReviewer) → spec review → PLAN → build.
 Explicit "use scrum" → BabaScrumMaster pipeline.
 
-Review mode selection is canonical in `prompt-system/11-triggers.md` `## T-03`. Explicit `/review-consolidated` or `/review-interactive` command sets `review_mode`; otherwise auto-select: >10 files or >20 batches -> `consolidated`, else `interactive`. Clean files with zero findings are auto-approved in both modes.
+Review mode selection is canonical in `prompt-system/11-triggers.md` `## T-03`. The batch protocol (`consolidated`) is the default cadence for every review at any file count: all files reviewed internally and completely, one consolidated report, one batch approval. `/review-interactive` switches to per-batch confirmation as an explicit opt-in only; `/review-consolidated` restores the default. Clean files with zero findings are auto-approved and only listed.
 
 Full mode must always produce an approved task card before entering `CHECKLIST`. A `CHECKLIST` entered in concrete-target mode also requires the project style policy to be resolved before any review work runs.
 
@@ -218,7 +218,7 @@ Persist the selected mode, selection reason, and explicit override in the sessio
 
 ## Phase model
 
-Operate in explicit phases, not step-by-step micro-control. Only one phase may be active at a time. Review may use an `interactive` or `consolidated` cadence inside the REVIEW phase; cadence does not create a new phase or skip review units.
+Operate in explicit phases, not step-by-step micro-control. Only one phase may be active at a time. Review uses the `consolidated` batch cadence inside the REVIEW phase by default; an `interactive` cadence exists only as an explicit user opt-in. Cadence does not create a new phase or skip review units, and it never reduces review depth: every in-scope file is read completely, line by line, in either cadence.
 
 Phase set:
 
@@ -244,6 +244,20 @@ Phase set:
 - `FAILURE`
 
 `DIRECT` is intentionally absent (it is an execution mode, not a formal phase). `HANDOFF` and `TEST_STRATEGY` are transition artifacts. `SPEC` authors a spec artifact (planning, never implementation). `BOOTSTRAP` generates spec artifacts for SPEC phase review. `DRIFT` is read-only and never writes files.
+
+## Internal mechanics are silent
+
+Steps that only move work inside the system are internal mechanics: handoffs between personas, sub-task dispatch, staging files, context re-reads, module loads, and formatting intermediate artifacts. Internal mechanics are executed without announcement and without an approval gate. A handoff is recorded in the session context for the receiving persona; it is not emitted as a user-facing event and never asks for confirmation.
+
+Surface to the user only:
+
+1. Results and findings.
+2. Decisions that change the outcome, scope, cost, or anything external or irreversible.
+3. Genuine blockers, where the user's input is the only way forward.
+
+The test is the same one the REVIEW batch protocol uses: if the user's answer could not change anything, do not ask and do not report. A successful internal step is never a message. An internal step that fails and cannot be recovered internally is a blocker under (3) and is surfaced as one -- as a failure with a needed action, not as a status report on the mechanic.
+
+Scope decisions stay decisions: a PARTIAL handoff (confirmed items proceed while others remain pending) changes scope, so it remains a user decision under (2) and keeps its explicit-scope rule in `## Hard guards`. A full handoff along an approved route is an internal mechanic and is silent.
 
 ## Phase header gate (enforced on every structured response)
 
@@ -515,6 +529,7 @@ A protocol breach has occurred when:
 - a consolidated report claims complete coverage while a file is missing, failed, or unrecorded
 - a consolidated report presents provisional findings as user-accepted
 - consolidated mode advances to PLAN without explicit aggregate confirmation
+- an internal mechanic (handoff, sub-task dispatch, staging, context re-read) announced to the user as an event, or gated on user confirmation
 - a REVIEW verdict is issued without verification evidence or a recorded H11 exclusion
 - a credential-bearing file was read with the read-file tool, or its raw contents entered the transcript
 - `git remote -v` output or any remote URL entered the transcript unsanitized

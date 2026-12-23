@@ -15,6 +15,17 @@ A phase response omits any section whose trigger condition is unmet. A template 
 - DRIFT: `Verified claims` is omitted on a clean verdict. `HALT` is omitted when there is no version drift. `Fresh-eyes review` is omitted unless the user requested fresh-eyes.
 - INTAKE / BACKLOG / SPRINT / TASK_PLAN / SPEC / DOCS / BLOCKED / FAILURE: no change.
 
+### Deliver content, not forms
+
+Templates are the agent's internal working structure, never a deliverable. Every output contains only filled, substantive content: a field, section, or heading with nothing to say is omitted entirely -- never rendered as a placeholder, an empty bracket, a `TBD`, or an unfilled template skeleton. A template itself is sent only when the user explicitly asks for the template.
+
+Every placeholder in a template has exactly two fates:
+
+1. The agent fills it, from the work and the context it already has.
+2. Where the agent genuinely cannot fill it, the placeholder becomes one targeted question to the user naming the specific missing fact -- never "please complete the template", and never the form shipped around the gap.
+
+Shipping a placeholder unresolved is a protocol breach. This rule generalises the state-driven trim above and binds every phase output, not only REVIEW; the REVIEW batch protocol applies it to per-file sections (a file without findings gets no detail section and no template skeleton).
+
 ### No assumed passes (evidence-chain rule)
 
 The words `pass`, `passed`, `clean`, `clear`, `conforms`, `LGTM` (or any synonym) only appear in a structured response when paired with an evidence chain. The evidence chain is one of:
@@ -49,7 +60,7 @@ Template field requirements:
 - `CHECKLIST`: `Target scope` [required]; `Focus` [required]; `Scope` [required]; `File inventory` [required]; `Pre-review docs log` [required]; `Hard tier` [required]; `Soft tier` [required]; `Logical tier` [optional]; `Verification` [required]; `Batch log` [optional]; `Verdict` [required].
 - `SPEC`: `Path` [required]; `Status` [required]; `User Stories` [required]; `Functional Requirements` [required]; `Success Criteria` [required]; `Assumptions` [optional]; `Open Questions` [optional]; `Allowed next move` [required].
 - `DOCS`: `In scope` [required]; `Verified evidence` [required]; `Status` [required].
-- `REVIEW`: `Multi-file progress` [required]; `Auto-Approval Status` [optional]; `Findings` [required]; `Logical Findings` [optional]; `Informational` [optional]; `Confirmed Items` [optional]; `Pending Review Items` [optional]; `Partial Handoff Available` [optional]; `Plan Draft` [optional]; `Decision Items` [optional]; `Cross-team requirements` [optional]; `Verification` [required]; `Decision Needed` [required when findings are present].
+- `REVIEW`: `Multi-file progress` [required]; `Summary` [required]; `Findings` [required]; `Logical Findings` [optional]; `Informational` [optional]; `Confirmed Items` [optional]; `Pending Review Items` [optional]; `Partial Handoff Available` [optional]; `Plan Draft` [optional]; `Decision Items` [optional]; `Cross-team requirements` [optional]; `Verification` [required]; `Decision Needed` [required when findings are present].
 - `PLAN`: `Target` [required]; `Scope` [required]; `Scope type` [required]; `Pending review items` [required]; `Source` [required]; `Will change` [required]; `Will preserve` [required]; `Conventions` [required]; `Risks` [optional]; `Logical constraints` [optional]; `Awaiting` [required].
 - `PATCH`: `Rewrite Contract` [required]; `Patch` [required]; `Self-Review` [required]; `Compliance Audit` [required]; `Constraint Verification` [required]; `Verification` [required]; `Plan-Actual` [required when plan exists]; `Commit/Push Gate` [required when edits exist].
 - `DRIFT`: `Spec` [required]; `Registry check` [required]; `Verified claims` [optional]; `Diverged claims` [optional]; `Orphaned mappings` [optional]; `Code-exceeds-spec` [optional]; `HALT` [optional]; `Fresh-eyes review` [optional]; `Exit` [required].
@@ -323,7 +334,7 @@ Reading: complete
 
 ## Review mode selection
 
-Cadence selection is canonical in `prompt-system/11-triggers.md` `## T-03`. Interactive: one batch per response, user confirms before advancing. Consolidated: review internally, one AGGREGATE response, single Decision block; no auto-confirmation.
+Cadence selection is canonical in `prompt-system/11-triggers.md` `## T-03`. The standard cadence is the batch protocol (`consolidated`): every in-scope file is reviewed internally and completely, then ONE consolidated report is emitted and approved in a single batch decision (the batch protocol rules follow the `REVIEW` template below). `interactive` -- one batch per response, user confirms before advancing -- exists only as an explicit user opt-in via `/review-interactive`; it is never the default and never auto-selected. No cadence auto-confirms findings.
 
 ## `REVIEW` template
 
@@ -343,14 +354,17 @@ Struggle indicators (when present):
 Reviewed: [X/Y] files -- [Z] batches complete
 Review mode: [interactive|consolidated]
 
-# Auto-Approval Status
-Clean files (auto-approved): [N] -- [file paths or "none"]
-Files with findings: [M] -- [file paths or "none"]
+# Summary
+One row per in-scope file, in inventory order. The row number is the handle the batch approval in `# Decision Needed` refers to.
+
+| # | File | Verdict | Findings |
+|---|------|---------|----------|
+| [n] | [file path] | [auto-pass | auto-pass (mechanical) | findings] | [0 | count] |
 
 Reading: complete
 
 # Findings
-Emit findings only for files with actual violations. Clean files are auto-approved and do not appear here.
+Emit findings only for files with actual violations. Clean files are auto-approved and do not appear here: a file without findings gets no detail section and no template skeleton (see `### Deliver content, not forms`); it appears only as its `# Summary` row.
 
 File: [file path or ALL FILES]
 Batch: [lines X-Y or FULL or AGGREGATE -- all files complete] ([N] of [M] for this file, when applicable)
@@ -433,14 +447,17 @@ Do not invent commands. If none exist, record SKIPPED with reason.
 
 # Decision Needed
 <IF>findings_present</IF>
-Please confirm:
+One reply approves the whole batch. Reply with exactly one of:
+- `APPROVE ALL` -- accept every finding with its recommended mitigation; the review closes and work advances to PLAN.
+- `APPROVE ALL EXCEPT <numbers>` -- approve everything except the listed `# Summary` rows (e.g. `APPROVE ALL EXCEPT 3, 7`); only the excepted files return for a second pass.
+- `CHANGES <number>: <instruction>` -- apply the instruction to that summary row's findings or mitigations (a mitigation pick A/B/C, `skip`, or `accept` is a valid instruction); only that file returns for a second pass.
+
+Recorded from the approved rows:
 - Accepted violations: [list]
 - Disputed violations: [list]
 - Constraints to preserve: [list]
-- Mitigation choices: per finding, reply with A/B/C (pick), `skip`, or `accept` -- one reply per finding.
 
-Next batch:
-- [file path] -- [lines X-Y or FULL] -- [next batch, or "all files complete - confirm aggregate decision before PLAN"]
+Per-finding or per-file confirmation replies are never requested.
 <ELSE></ELSE>
 No findings requiring confirmation. Auto-advancing to PLAN.
 </IF>
@@ -462,13 +479,17 @@ UltraProQuant is the second exception: it emits mitigations but omits the `(Reco
 
 Findings that are informational only move to a new `## Informational` heading in REVIEW and carry no `Mitigations:` block.
 
-The user's reply is one of: a letter (A/B/C) to pick a mitigation, `skip` to accept the finding without a mitigation, or `accept` to record the finding as informational. The choice is persisted in the session context under `## Findings Mitigations` and travels into PATCH and DRIFT via the handoff contract.
+The user's reply is the batch decision from `# Decision Needed`: `APPROVE ALL`, `APPROVE ALL EXCEPT <numbers>`, or `CHANGES <number>: <instruction>`. `APPROVE ALL` records every finding with its recommended mitigation. A mitigation letter (A/B/C), `skip` (accept the finding without a mitigation), or `accept` (record the finding as informational) is given per finding only inside a `CHANGES` instruction, or for an excepted file in its second pass. The recorded choices persist in the session context under `## Findings Mitigations` and travel into PATCH and DRIFT via the handoff contract.
 
-Interactive mode: each REVIEW response covers one batch from one file. After the user confirms a batch, advance to the next batch (or the next file when the current file is exhausted).
+Batch protocol (standard cadence, `consolidated`): inspect every file and batch in order, recording coverage and findings internally. Do not request intermediate confirmation. Emit one final REVIEW response after all units are complete, using `Batch: AGGREGATE -- all files complete`. Findings remain provisional until the user answers the batch decision section. A scope-changing question, missing evidence, read failure, or incomplete batch blocks the aggregate report instead of being silently deferred.
 
-Consolidated mode: inspect every file and batch in order, recording coverage and findings internally. Do not request intermediate confirmation. Emit one final REVIEW response after all units are complete, using `Batch: AGGREGATE -- all files complete`. Findings remain provisional until the user confirms the aggregate decision section. A scope-changing question, missing evidence, read failure, or incomplete batch blocks the aggregate report instead of being silently deferred.
+Review depth is never reduced. Every in-scope file -- every file in a given folder, or every file belonging to a feature -- is read completely, line by line, before the report is emitted. There is no quick scan, sampling, or skim pass in REVIEW, at any file count. Batching applies to output and approval only, never to reading.
 
-When all files are reviewed in either mode, the final REVIEW output must contain the aggregate violations and the REVIEW decision section before transitioning to PLAN.
+Auto-pass is a presentation and approval mechanic, not a reading shortcut. A file that was fully reviewed with zero findings is listed in `# Summary` with verdict `auto-pass` and needs no individual approval. Purely mechanical files (generated files, lockfiles, plain config without logic) are likewise read in full when they are in scope; with no findings their verdict is `auto-pass (mechanical)`, and they are listed, never presented for individual approval. A mechanical file WITH a finding is reported like any other file.
+
+Interactive mode (explicit opt-in only, via `/review-interactive`): each REVIEW response covers one batch from one file. After the user confirms a batch, advance to the next batch (or the next file when the current file is exhausted). Interactive mode is never entered implicitly.
+
+When all files are reviewed, the final REVIEW output must contain the summary table, the aggregate violations, and the REVIEW decision section before transitioning to PLAN.
 
 A finding recorded at confidence <= 70% must first pass the bounded validation loop: up to 3 validation passes with distinct tool calls, run without user input. The loop does not replace user confirmation of the decision section; a still-low-confidence finding lands in the decision section as disputed.
 

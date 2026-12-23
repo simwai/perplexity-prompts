@@ -31,9 +31,9 @@ Dedup/record: confirmation recorded in session state; no re-ask in the same sess
 
 ## T-03 -- Review mode selection
 
-Detection: session state / user command. Explicit `/review-consolidated` or `/review-interactive` command sets `review_mode` in session state. Otherwise auto-select: file inventory >10 files OR >20 estimated batches -> `consolidated`; otherwise `interactive`. User may switch anytime via slash commands.
+Detection: session state / user command. `review_mode` is `consolidated` by default -- the batch protocol is the standard cadence for every review, at any file count, and is never auto-switched by inventory size or batch count. Explicit `/review-interactive` sets `review_mode` to `interactive` (explicit opt-in only); `/review-consolidated` restores the default.
 Fires at: REVIEW entry.
-Effect: sets REVIEW cadence. Interactive: one batch per response, user confirms before advancing. Consolidated: all files reviewed internally, one AGGREGATE response (`Batch: AGGREGATE -- all files complete`), single aggregate `# Decision Needed` block; never auto-confirms findings. Clean files with zero findings are auto-approved in both modes.
+Effect: sets REVIEW cadence. Consolidated (batch protocol): all files reviewed internally and completely -- every in-scope file read in full, line by line, no quick scan at any file count -- then one AGGREGATE response (`Batch: AGGREGATE -- all files complete`) with a summary table and a single batch `# Decision Needed` block (`APPROVE ALL` / `APPROVE ALL EXCEPT <numbers>` / `CHANGES <number>: <instruction>`); never auto-confirms findings. Clean files with zero findings are auto-approved and only listed. Interactive (opt-in only): one batch per response, user confirms before advancing.
 Invokes: REVIEW cadence behavior -- `03-output-and-state.md` `## REVIEW template`.
 Dedup/record: `review_mode` recorded in session state before REVIEW runs.
 
