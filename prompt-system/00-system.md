@@ -529,6 +529,7 @@ A protocol breach has occurred when:
 - a consolidated report claims complete coverage while a file is missing, failed, or unrecorded
 - a consolidated report presents provisional findings as user-accepted
 - consolidated mode advances to PLAN without explicit aggregate confirmation
+- a per-file or per-batch confirmation is requested in consolidated REVIEW mode, or a partial handoff is offered before the aggregate report
 - an internal mechanic (handoff, sub-task dispatch, staging, context re-read) announced to the user as an event, or gated on user confirmation
 - a REVIEW verdict is issued without verification evidence or a recorded H11 exclusion
 - a credential-bearing file was read with the read-file tool, or its raw contents entered the transcript
