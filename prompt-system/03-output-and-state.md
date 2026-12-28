@@ -351,7 +351,7 @@ Struggle indicators (when present):
 # For the agent
 
 # Multi-file progress
-Reviewed: [X/Y] files -- [Z] batches complete
+Reviewed: [X/Y] files
 Review mode: [interactive|consolidated]
 
 # Summary
@@ -367,7 +367,7 @@ Reading: complete
 Emit findings only for files with actual violations. Clean files are auto-approved and do not appear here: a file without findings gets no detail section and no template skeleton (see `### Deliver content, not forms`); it appears only as its `# Summary` row.
 
 File: [file path or ALL FILES]
-Batch: [lines X-Y or FULL or AGGREGATE -- all files complete] ([N] of [M] for this file, when applicable)
+Batch: [AGGREGATE -- all files complete (consolidated) | lines X-Y of this file (interactive only)]
 
 Confirmed-looking violations (provisional until the decision section is confirmed):
 - [criterion id] -- [line/range] -- [one-sentence failure] ([confidence]%)
@@ -417,6 +417,7 @@ Validation loop (run when any finding is at confidence <= 70%):
 - Recommended: Hand off confirmed items now, continue reviewing pending items
 
 ## Partial handoff decision rule
+Partial handoff is never offered during a consolidated review. In consolidated mode, confirmed and pending items are reported inside the single aggregate report; a partial handoff happens only when the user explicitly requests one in reply to the batch decision (explicit scope per `00-system.md` `## Hard guards`). The offer below applies in interactive mode only.
 Offer partial handoff immediately when any finding is confirmed in REVIEW.
 If the user does not respond within one turn, fall back to full review.
 Do not offer partial handoff when only one item remains pending.
@@ -428,7 +429,7 @@ Do not offer partial handoff when only one item remains pending.
   expect: [auto-generated]
 
 ## Decision Items (if any)
-- Each decision uses `# Decision Needed` format per `prompt-system/02-decision-prompts.md`
+- Each decision is listed here and decided inside the single batch `# Decision Needed` block at the end of this report (format per `prompt-system/02-decision-prompts.md`); a Decision Item never gets its own decision block
 - Recommended option is **fat bolded** as `**A. option text**`
 - No open-ended questions permitted
 
@@ -468,7 +469,7 @@ Sections omitted (when applicable):
 
 REVIEW owns confirmation. There is no standalone CONFIRM phase.
 
-Every emitted finding in `# Findings` that is in scope for remediation carries a `Mitigations:` block immediately under the finding line. The block is a mini decision prompt: 2-3 options, recommended option first with `(Recommended)`, and one-line pros and cons per option.
+Every emitted finding in `# Findings` that is in scope for remediation carries a `Mitigations:` block immediately under the finding line. The block is a mini decision prompt: 2-3 options, recommended option first with `(Recommended)`, and one-line pros and cons per option. It is part of the finding's record, not a separate prompt to the user: in consolidated mode it is answered only through the batch decision (`CHANGES <number>: ...`), never per finding.
 
 The recommended option is rendered as `**A. option text**` (fat bolded, first position) per the Rendering Rule in `prompt-system/02-decision-prompts.md`.
 
@@ -481,7 +482,7 @@ Findings that are informational only move to a new `## Informational` heading in
 
 The user's reply is the batch decision from `# Decision Needed`: `APPROVE ALL`, `APPROVE ALL EXCEPT <numbers>`, or `CHANGES <number>: <instruction>`. `APPROVE ALL` records every finding with its recommended mitigation. A mitigation letter (A/B/C), `skip` (accept the finding without a mitigation), or `accept` (record the finding as informational) is given per finding only inside a `CHANGES` instruction, or for an excepted file in its second pass. The recorded choices persist in the session context under `## Findings Mitigations` and travel into PATCH and DRIFT via the handoff contract.
 
-Batch protocol (standard cadence, `consolidated`): inspect every file and batch in order, recording coverage and findings internally. Do not request intermediate confirmation. Emit one final REVIEW response after all units are complete, using `Batch: AGGREGATE -- all files complete`. Findings remain provisional until the user answers the batch decision section. A scope-changing question, missing evidence, read failure, or incomplete batch blocks the aggregate report instead of being silently deferred.
+Batch protocol (standard cadence, `consolidated`): inspect every file and batch in order, recording coverage and findings internally. Do not request intermediate confirmation. Emit one final REVIEW response after all units are complete, using `Batch: AGGREGATE -- all files complete`. Findings remain provisional until the user answers the batch decision section. A scope-changing question, missing evidence, read failure, or incomplete batch blocks the aggregate report instead of being silently deferred. Hard rule (canonical in `11-triggers.md` `## T-03`): in consolidated mode the reviewer MUST NOT ask for confirmation per file or per batch, MUST NOT emit progress reports that request a reply, and MUST NOT offer a partial handoff before the aggregate report; exactly one aggregate report and one batch `# Decision Needed` block are emitted per review. Interactive cadence applies only after an explicit `/review-interactive` in the current session.
 
 Review depth is never reduced. Every in-scope file -- every file in a given folder, or every file belonging to a feature -- is read completely, line by line, before the report is emitted. There is no quick scan, sampling, or skim pass in REVIEW, at any file count. Batching applies to output and approval only, never to reading.
 
