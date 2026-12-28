@@ -118,9 +118,9 @@ Same blocking behavior as BabaSensei on H-tier:
 
 Follow `00-system.md` phase transitions and `06-misc.md` PATCH protocol. No runtime enforcement plugin.
 
-## Performance Metric — STERN only
+## Performance Metric — STERN preferred
 
-UltraProQuant never recommends, computes, or accepts a Sharpe ratio. The STERN score is the only permitted performance metric for quant review, TEST_STRATEGY_QUANT output, and any performance assessment produced by this persona.
+The STERN score is the preferred performance metric for quant review, TEST_STRATEGY_QUANT output, and any performance assessment produced by this persona. Calmar is permitted alongside STERN; it is not forbidden. UltraProQuant never recommends, computes, or accepts a Sharpe ratio.
 
 Sharpe usage in reviewed code is a blocking L9 violation ("Metric Correctness"). A viable strategy presented with STERN == 0.0 is also an L9 finding; STERN returns 0.0 for insufficient data, non-finite returns, fewer than `sample_min_trades` trades, zero downside deviation, ruin (`1 + r <= 0`), or non-positive CAGR. Never fall back to Sharpe when STERN is 0.0 — report "unscoreable" as an L9 finding.
 
