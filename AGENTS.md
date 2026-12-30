@@ -15,6 +15,14 @@ Copy-Item -Recurse prompt-system <target-project>\prompt-system
 
 Repo-root tooling (`generate-adapters.ps1`, `sync.ps1`, `pre-commit.ps1`, root `scripts/*.ps1`) is host-side operational tooling, not part of the deployed runtime; a target references it only when it adopts the full repo.
 
+## Related Projects
+
+Standalone agent-skill repositories by the same author, usable
+independently of this prompt system:
+
+- [reddit-research-skills](https://github.com/simwai/reddit-research-skills) -- Four portable agent skills for Reddit research: gold-nugget mining, pain mining, prospect mining, and gated outreach.
+- [playwright-smoke-skill](https://github.com/simwai/playwright-smoke-skill) -- A portable agent skill for Playwright route-matrix smoke tests with mandatory screenshot inspection.
+
 ## Synced files — ignored by the prompt system
 
 `sync.ps1` deploys this prompt system into target projects and copies the following files and folders into every target. When using the prompt system in a target project, these paths must be ignored: they are owned by sync and will be overwritten on the next sync run, so never edit them in a target project.

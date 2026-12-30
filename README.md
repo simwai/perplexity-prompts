@@ -61,6 +61,14 @@ Canonical system files (read-only, deployed to targets):
 | Documentation style | [prompt-system/10-doc-style.md](prompt-system/10-doc-style.md) |
 | Rule detection and enforcement | [prompt-system/rules.md](prompt-system/rules.md) |
 
+## Related Projects
+
+Standalone agent-skill repositories by the same author. Each is
+self-contained and usable independently of this prompt system:
+
+- [reddit-research-skills](https://github.com/simwai/reddit-research-skills) -- Four portable agent skills for Reddit research: gold-nugget mining, pain mining, prospect mining, and gated outreach.
+- [playwright-smoke-skill](https://github.com/simwai/playwright-smoke-skill) -- A portable agent skill for Playwright route-matrix smoke tests with mandatory screenshot inspection.
+
 ---
 
 ## Layout
