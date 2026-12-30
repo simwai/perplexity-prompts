@@ -122,7 +122,7 @@ Follow `00-system.md` phase transitions and `06-misc.md` PATCH protocol. No runt
 
 The STERN score is the preferred performance metric for quant review, TEST_STRATEGY_QUANT output, and any performance assessment produced by this persona. Calmar is permitted alongside STERN; it is not forbidden. UltraProQuant never recommends, computes, or accepts a Sharpe ratio.
 
-Sharpe usage in reviewed code is a blocking L9 violation ("Metric Correctness"). A viable strategy presented with STERN == 0.0 is also an L9 finding; STERN returns 0.0 for insufficient data, non-finite returns, fewer than `sample_min_trades` trades, zero downside deviation, ruin (`1 + r <= 0`), or non-positive CAGR. Never fall back to Sharpe when STERN is 0.0 — report "unscoreable" as an L9 finding.
+Sharpe usage in reviewed code is a blocking L9 violation ("Metric Correctness"). STERN is signed and bounded -100..100: a positive score means profitable, a negative score means unprofitable (scaled by max drawdown against `mdd_ref`), and -100.0 means ruin (`1 + r <= 0`) or non-finite returns. STERN returns 0.0 only when the strategy is not scoreable: insufficient data, fewer than `sample_min_trades` trades, or zero downside deviation. A viable strategy presented with STERN == 0.0 is an L9 finding; never fall back to Sharpe when STERN is 0.0 -- report "unscoreable" as an L9 finding.
 
 ```python
 def stern(strategy_pnl_stream, risk_capital, mdd_ref=0.10, ui_ref=0.04, lam=1.0, mar=0.0, ppy=365.0, sample_min_trades=20) -> float:
@@ -134,7 +134,7 @@ def stern(strategy_pnl_stream, risk_capital, mdd_ref=0.10, ui_ref=0.04, lam=1.0,
     2. Drawdown Control: Penalty for max drawdown (mdd_ref, ui_ref, lam)
     3. Statistical Confidence: Higher score with more data
     
-    Returns bounded 0-100 score using log scaling.
+    Returns signed score bounded -100..100 using log scaling: 0 = break-even, >0 = profitable, <0 = unprofitable.
     """
     pnl = np.asarray(strategy_pnl_stream, dtype=float)
     N = len(pnl)
@@ -144,7 +144,7 @@ def stern(strategy_pnl_stream, risk_capital, mdd_ref=0.10, ui_ref=0.04, lam=1.0,
     r = pnl / risk_capital
     
     if not np.all(np.isfinite(r)):
-        return 0.0
+        return -100.0
 
     # Require meaningful sample size
     if N < sample_min_trades:
@@ -160,15 +160,12 @@ def stern(strategy_pnl_stream, risk_capital, mdd_ref=0.10, ui_ref=0.04, lam=1.0,
 
     # Bankruptcy check
     if np.any(1 + r <= 0):
-        return 0.0
+        return -100.0
 
     # Annualized return (CAGR)
     total_equity = np.exp(np.sum(np.log1p(r)))
     years = N / ppy
     cagr = (total_equity ** (1 / years)) - 1 if years > 0 else 0.0
-    
-    if cagr <= 0:
-        return 0.0
 
     # Drawdowns
     equity = np.cumprod(1 + r)
@@ -181,6 +178,11 @@ def stern(strategy_pnl_stream, risk_capital, mdd_ref=0.10, ui_ref=0.04, lam=1.0,
 
     # Confidence penalty (sigmoid transition around sample_min_trades)
     confidence = 1.0 / (1.0 + np.exp(-0.1 * (N - sample_min_trades)))
+
+    if cagr <= 0:
+        # Unprofitable: negative score based on drawdowns
+        raw_score = 0.0 - (mdd / mdd_ref) * confidence
+        return float(np.clip(raw_score * 20, -100, 0))
 
     # Final score with log scaling
     raw_score = (cagr / sigma_d) * (1.0 / survival_penalty) * confidence
