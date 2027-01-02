@@ -52,7 +52,7 @@ To change a persona or command, edit the **OpenCode** template (or `personas.jso
 ├── prompt-system/         # Portable system (shared)
 ├── kilo.json              # Kilo Code config (generated from opencode.jsonc)
 ├── .kilo/
-│   ├── agent/             # 8 persona agents + 3 router agents + explore (generated)
+│   ├── agent/             # 14 agents: 13 generated from the OpenCode templates; baba-supervisor.md has no template and is kept as-is
 │   │   ├── baba-sensei.md
 │   │   ├── baba-dev.md
 │   │   ├── baba-tester.md
@@ -60,12 +60,14 @@ To change a persona or command, edit the **OpenCode** template (or `personas.jso
 │   │   ├── baba-scrum.md
 │   │   ├── baba-designer.md
 │   │   ├── baba-ceo.md
+│   │   ├── baba-marketer.md
+│   │   ├── baba-supervisor.md
 │   │   ├── ultra-pro-quant.md
 │   │   ├── explore.md
 │   │   ├── plan.md        # Persona routing
 │   │   ├── build.md       # Build routing
 │   │   └── general.md     # General comparison table
-│   ├── command/           # 26 slash commands (generated)
+│   ├── command/           # 49 slash commands (generated)
 │   │   ├── auto.md
 │   │   ├── baba.md
 │   │   ├── kickoff.md
@@ -91,14 +93,55 @@ To change a persona or command, edit the **OpenCode** template (or `personas.jso
 │       ├── feedback.md
 │       ├── feedback-status.md
 │       ├── reddit-post.md
-│       └── arxiv-paper.md
-│   └── skills/             # 6 skills (explicit templates, mirror Claude Code)
+│       ├── arxiv-paper.md
+│       ├── baba-ceo.md
+│       ├── baba-designer.md
+│       ├── baba-dev.md
+│       ├── baba-marketer.md
+│       ├── baba-reviewer.md
+│       ├── baba-scrum.md
+│       ├── baba-sensei.md
+│       ├── baba-supervisor.md
+│       ├── baba-tester.md
+│       ├── build.md
+│       ├── checklist.md
+│       ├── discuss.md
+│       ├── doc-regression.md
+│       ├── docs.md
+│       ├── drift.md
+│       ├── explore.md
+│       ├── general.md
+│       ├── localize.md
+│       ├── plan.md
+│       ├── pm-docs-sync.md
+│       ├── refactor.md
+│       ├── spec.md
+│       └── start.md
+│   └── skills/             # 23 skills (explicit templates)
 │       ├── verify/SKILL.md
 │       ├── phase/SKILL.md
 │       ├── smoke/SKILL.md
 │       ├── handoff/SKILL.md
 │       ├── resume/SKILL.md
-│       └── approve-plan/SKILL.md
+│       ├── approve-plan/SKILL.md
+│       ├── auditing-dependency-risk/SKILL.md
+│       ├── blog-writing/SKILL.md
+│       ├── checklist/SKILL.md
+│       ├── differential-review/SKILL.md
+│       ├── discuss/SKILL.md
+│       ├── docs/SKILL.md
+│       ├── drift/SKILL.md
+│       ├── insecure-defaults/SKILL.md
+│       ├── performance-analysis/SKILL.md
+│       ├── playwright-smoke-screenshots/SKILL.md
+│       ├── prompt-optimizer/SKILL.md
+│       ├── reddit-gold-nuggets/SKILL.md
+│       ├── reddit-outreach/SKILL.md
+│       ├── reddit-pain-mining/SKILL.md
+│       ├── reddit-prospect-mining/SKILL.md
+│       ├── scanning-agent-skills/SKILL.md
+│       ├── spec/SKILL.md
+│       └── unslop/SKILL.md
 ```
 
 ---
@@ -188,7 +231,7 @@ variant: optional
 
 ## Skills (`.kilo/skills/<name>/SKILL.md`)
 
-Kilo Code supports skills — markdown files discovered inside `.kilo/` at `skills/<name>/SKILL.md` (or `skill/<name>/SKILL.md`). The Baba system ports ten Claude Code skills as explicit templates in `adapters/kilo/skills/`.
+Kilo Code supports skills -- markdown files discovered inside `.kilo/` at `skills/<name>/SKILL.md` (or `skill/<name>/SKILL.md`). The Baba system ships 23 skills as explicit templates in `adapters/kilo/skills/` -- the Claude Code skill set minus `resume`, plus five workflow skills (checklist, discuss, docs, drift, spec).
 
 | Skill | Purpose | Model invocation |
 |-------|---------|------------------|
@@ -202,6 +245,19 @@ Kilo Code supports skills — markdown files discovered inside `.kilo/` at `skil
 | `docs` | Enter DOCS phase (dependency evidence) | Disabled |
 | `spec` | Enter SPEC phase (spec artifact authoring) | Disabled |
 | `discuss` | Enter DISCUSS mode (exploratory conversation) | Disabled |
+| `auditing-dependency-risk` | Read-only supply-chain audit over dependency manifests and lockfiles, with a BLOCK / REVIEW / PASS verdict | Disabled (`disable-model-invocation: true`) |
+| `blog-writing` | Draft or revise blog articles (structure, clarity, pre-publish gates) | Disabled (`disable-model-invocation: true`) |
+| `differential-review` | Security-focused differential review of code changes (Trail of Bits method) | Disabled (`disable-model-invocation: true`) |
+| `insecure-defaults` | Audit a codebase for insecure default configuration | Disabled (`disable-model-invocation: true`) |
+| `performance-analysis` | Rigorous performance investigation with native profilers and benchmark discipline | Disabled (`disable-model-invocation: true`) |
+| `playwright-smoke-screenshots` | Route-by-route Playwright smoke tests with visually inspected screenshots | Disabled (`disable-model-invocation: true`) |
+| `prompt-optimizer` | Turn a rough request into a precise, copy-ready brief | Disabled (`disable-model-invocation: true`) |
+| `reddit-gold-nuggets` | Deep-read Reddit threads for the few high-value nuggets, with quotes and permalinks | Disabled (`disable-model-invocation: true`) |
+| `reddit-outreach` | Gated, disclosed developer replies on qualifying Reddit threads | Disabled (`disable-model-invocation: true`) |
+| `reddit-pain-mining` | Mine Reddit complaints into themes with frequencies and verbatim quotes | Disabled (`disable-model-invocation: true`) |
+| `reddit-prospect-mining` | Turn complaint and ask threads into a ranked list of candidate testers or leads | Disabled (`disable-model-invocation: true`) |
+| `scanning-agent-skills` | Pre-install vetting gate for agent skills and plugins (INSTALL / REVIEW / BLOCK verdict) | Disabled (`disable-model-invocation: true`) |
+| `unslop` | Remove AI-slop patterns from German and English prose | Disabled (`disable-model-invocation: true`) |
 
 Skills can also be extended from extra directories or remote URLs via `kilo.json`:
 

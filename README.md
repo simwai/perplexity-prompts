@@ -4,6 +4,27 @@
 
 ---
 
+## Install
+
+### Claude Code (plugin)
+
+```
+/plugin marketplace add simwai/perplexity-prompts
+/plugin install perplexity-prompts@perplexity-prompts
+```
+
+This installs the system's Claude Code skills and persona agents. The skills operate on the `prompt-system` folder in your project, so copy that folder in as shown under Quick Start.
+
+### OpenCode
+
+Project route: copy `prompt-system/` and `AGENTS.md` into your project (Quick Start) and keep this repo's `opencode.jsonc` and `.opencode/` at the project root -- OpenCode auto-discovers `.opencode/agents/` and `.opencode/commands/`. Global route: run `scripts/init-global.ps1`, which installs the config as `%USERPROFILE%\.opencode\opencode.jsonc`. Setup details: [user-guide/OPENCODE.md](user-guide/OPENCODE.md).
+
+### Kilo Code
+
+Project route: copy `prompt-system/` and `AGENTS.md` into your project (Quick Start) and keep this repo's `kilo.json` and `.kilo/` at the project root -- Kilo Code auto-discovers `.kilo/agent/`, `.kilo/command/` and `.kilo/skills/`. Global route: run `scripts/init-global.ps1`, which installs the config as `%USERPROFILE%\.kilo\kilo.json`. Usage guide: [KILO_USAGE.md](KILO_USAGE.md).
+
+---
+
 ## Quick Start
 
 ```powershell
@@ -100,13 +121,11 @@ adapters/              Adapter templates (source of truth for generated files)
   opencode/commands/   OpenCode command templates
   claude/agents/       Claude Code agent templates
   claude/skills/       Claude Code skill templates
-  kilo/agent/          Kilo Code agent templates
-  kilo/command/        Kilo Code command templates
-  kilo/skills/         Kilo Code skill templates
+  kilo/skills/         Kilo Code skill templates (Kilo agents/commands are generated from the OpenCode templates)
 opencode.jsonc         opencode-native config (optional layer, inert for other agents)
 .opencode/             Generated: agents, commands, plugins, packages, lib, tests
 .mcp.json              Generated MCP server config (shared by both platforms)
-.kilo/                 Generated: agents, commands, kilo.json
+.kilo/                 Generated: agents, commands, skills, kilo.json
 scripts/               Bootstrap helpers (ensure-playwright, ensure-uvx, verify-plugins)
 sync.ps1               Interactive propagation to target projects
 generate-adapters.ps1  Generates .opencode/, .claude/, and .kilo/ from adapters/

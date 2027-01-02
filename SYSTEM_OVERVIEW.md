@@ -100,12 +100,11 @@ inventory of the deployed unit.
 │   ├── opencode/commands/   # OpenCode command templates
 │   ├── claude/agents/       # Claude Code agent templates
 │   ├── claude/skills/       # Claude Code skill templates
-│   ├── kilo/agent/          # Kilo Code agent templates
-│   └── kilo/command/        # Kilo Code command templates
+│   └── kilo/skills/         # Kilo Code skill templates (agents/commands generated from the OpenCode templates)
 ├── scripts/               # Bootstrap helpers (playwright, uvx, plugin verify)
 ├── opencode.jsonc         # OpenCode-native config
 ├── .opencode/             # Generated: agents, commands, plugins, packages, lib, tests
-├── .kilo/                 # Generated: agents, commands, kilo.json
+├── .kilo/                 # Generated: agents, commands, skills, kilo.json
 ├── .mcp.json              # Generated MCP server config (both platforms)
 ├── sync.ps1               # Interactive propagation to target projects
 ├── generate-adapters.ps1  # Generates .opencode/, .claude/, and .kilo/ from adapters/
